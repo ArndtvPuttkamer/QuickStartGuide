@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickStart Tetris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Arcade Drop</p>
+        <h1>QuickStart Tetris</h1>
+        <p class="lede">Line up the tetrominoes, clear rows, climb levels. Built for keyboard and touch.</p>
+      </div>
+      <div class="actions">
+        <button id="start-btn" class="btn primary">Start / Restart</button>
+        <button id="pause-btn" class="btn ghost">Pause / Resume</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="board-wrap">
+        <canvas id="board" width="300" height="600" aria-label="Tetris board"></canvas>
+        <div class="overlay hidden" id="overlay">
+          <div class="overlay-content">
+            <p id="overlay-text">Game Over</p>
+            <button id="overlay-btn" class="btn primary">Play Again</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="sidebar">
+        <div class="card stats">
+          <div class="card-head">
+            <h2>Stats</h2>
+            <span class="pill live">Live</span>
+          </div>
+          <dl class="stat-grid">
+            <div>
+              <dt>Score</dt>
+              <dd id="score">0</dd>
+            </div>
+            <div>
+              <dt>Level</dt>
+              <dd id="level">1</dd>
+            </div>
+            <div>
+              <dt>Lines</dt>
+              <dd id="lines">0</dd>
+            </div>
+            <div>
+              <dt>Speed</dt>
+              <dd id="speed">1x</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="card preview-card">
+          <div class="card-head">
+            <h2>Next piece</h2>
+            <span class="pill mellow">Queue</span>
+          </div>
+          <canvas id="preview" width="120" height="120" aria-label="Next tetromino preview"></canvas>
+        </div>
+
+        <div class="card controls">
+          <div class="card-head">
+            <h2>Controls</h2>
+            <span class="pill outline">Keyboard & touch</span>
+          </div>
+          <div class="control-grid">
+            <button class="pad" data-action="left" aria-label="Move left">&#8592;</button>
+            <button class="pad" data-action="rotate" aria-label="Rotate">&#8635;</button>
+            <button class="pad" data-action="right" aria-label="Move right">&#8594;</button>
+            <button class="pad wide" data-action="down" aria-label="Soft drop">&#8595; Drop</button>
+            <button class="pad wide accent" data-action="hard-drop" aria-label="Hard drop">Space Hard Drop</button>
+          </div>
+          <ul class="control-legend">
+            <li><strong>Arrow Left/Right:</strong> Move</li>
+            <li><strong>Arrow Up / X:</strong> Rotate</li>
+            <li><strong>Arrow Down:</strong> Soft drop</li>
+            <li><strong>Space:</strong> Hard drop</li>
+            <li><strong>P:</strong> Pause / resume</li>
+            <li><strong>Enter:</strong> Start / restart</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

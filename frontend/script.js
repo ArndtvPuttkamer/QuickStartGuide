@@ -2,6 +2,10 @@ const COLS = 10;
 const ROWS = 20;
 const BLOCK = 30;
 const LINE_SCORES = [0, 40, 100, 300, 1200];
+const INITIAL_DROP_INTERVAL = 1000;
+const MIN_DROP_INTERVAL = 120;
+const DROP_SPEED_INCREMENT = 70;
+const PREVIEW_GRID_SIZE = 4;
 
 const canvas = document.getElementById("board");
 const ctx = canvas.getContext("2d");
@@ -9,7 +13,7 @@ ctx.scale(BLOCK, BLOCK);
 
 const previewCanvas = document.getElementById("preview");
 const ptx = previewCanvas.getContext("2d");
-ptx.scale(30, 30);
+ptx.scale(BLOCK, BLOCK);
 
 const scoreEl = document.getElementById("score");
 const levelEl = document.getElementById("level");
@@ -73,7 +77,7 @@ let board = createMatrix(COLS, ROWS);
 let piece = null;
 let nextPiece = randomPiece();
 let dropCounter = 0;
-let dropInterval = 1000;
+let dropInterval = INITIAL_DROP_INTERVAL;
 let lastTime = 0;
 let running = false;
 let paused = false;
@@ -97,13 +101,19 @@ function randomPiece() {
 
 function rotate(matrix, dir = 1) {
   const size = matrix.length;
-  const result = createMatrix(size, size);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      result[x][size - 1 - y] = matrix[y][x];
+  let result = matrix;
+  // Rotate clockwise 90° once if dir > 0, three times if dir < 0 (equivalent to counter-clockwise)
+  const rotations = dir > 0 ? 1 : 3;
+  for (let i = 0; i < rotations; i++) {
+    const temp = createMatrix(size, size);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        temp[x][size - 1 - y] = result[y][x];
+      }
     }
+    result = temp;
   }
-  return dir > 0 ? result : rotate(result, 1); // 180 flip for -1
+  return result;
 }
 
 function collide(boardState, p) {
@@ -149,7 +159,7 @@ function sweep() {
     lines += cleared;
     score += LINE_SCORES[cleared] * level;
     level = 1 + Math.floor(lines / 10);
-    dropInterval = Math.max(120, 1000 - (level - 1) * 70);
+    dropInterval = Math.max(MIN_DROP_INTERVAL, INITIAL_DROP_INTERVAL - (level - 1) * DROP_SPEED_INCREMENT);
     updateScore();
   }
 }
@@ -194,8 +204,8 @@ function drawPreview() {
   ptx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
   if (!nextPiece) return;
   const matrix = nextPiece.matrix;
-  const offsetX = Math.floor((4 - matrix[0].length) / 2);
-  const offsetY = Math.floor((4 - matrix.length) / 2);
+  const offsetX = Math.floor((PREVIEW_GRID_SIZE - matrix[0].length) / 2);
+  const offsetY = Math.floor((PREVIEW_GRID_SIZE - matrix.length) / 2);
   matrix.forEach((row, y) => {
     row.forEach((value, x) => {
       if (value) {
@@ -277,7 +287,7 @@ function updateScore() {
   scoreEl.textContent = score;
   levelEl.textContent = level;
   linesEl.textContent = lines;
-  const speedMultiplier = (1000 / dropInterval).toFixed(1);
+  const speedMultiplier = (INITIAL_DROP_INTERVAL / dropInterval).toFixed(1);
   speedEl.textContent = `${speedMultiplier}x`;
 }
 
@@ -286,7 +296,7 @@ function resetGame() {
   score = 0;
   lines = 0;
   level = 1;
-  dropInterval = 1000;
+  dropInterval = INITIAL_DROP_INTERVAL;
   dropCounter = 0;
   lastTime = 0;
   running = true;
@@ -349,10 +359,6 @@ document.addEventListener("keydown", event => {
       event.preventDefault();
       togglePause();
       break;
-    case "Enter":
-      event.preventDefault();
-      resetGame();
-      break;
     default:
       break;
   }
@@ -360,8 +366,8 @@ document.addEventListener("keydown", event => {
 
 document.querySelectorAll(".pad").forEach(btn => {
   btn.addEventListener("click", () => {
+    if (!running || paused) return;
     const action = btn.dataset.action;
-    if (!running) return;
     if (action === "left") move(-1);
     if (action === "right") move(1);
     if (action === "rotate") rotatePiece(1);
